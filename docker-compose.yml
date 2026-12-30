@@ -1,0 +1,42 @@
+services:
+  enforcer:
+    build:
+      context: .
+      dockerfile: Dockerfile.enforcer
+    container_name: dataguard-enforcer
+    ports:
+      - "8080:8080"
+    networks:
+      - dataguard-net
+
+  payment-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.payment
+    container_name: dataguard-payment
+    ports:
+      - "5001:5001"
+    environment:
+      - GUARDIAN_URL=http://enforcer:8080/check
+    depends_on:
+      - enforcer
+    networks:
+      - dataguard-net
+
+  health-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.health
+    container_name: dataguard-health
+    ports:
+      - "5002:5002"
+    environment:
+      - GUARDIAN_URL=http://enforcer:8080/check
+    depends_on:
+      - enforcer
+    networks:
+      - dataguard-net
+
+networks:
+  dataguard-net:
+    driver: bridge

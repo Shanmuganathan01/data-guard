@@ -1,0 +1,19 @@
+# Kind cluster config for DataGuard
+# Maps container ports to host ports so services are accessible from localhost
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      # Enforcer (Guardian) — accessible at localhost:30080
+      - containerPort: 30080
+        hostPort: 30080
+        protocol: TCP
+      # Payment Service — accessible at localhost:30501
+      - containerPort: 30501
+        hostPort: 30501
+        protocol: TCP
+      # Health Service — accessible at localhost:30502
+      - containerPort: 30502
+        hostPort: 30502
+        protocol: TCP

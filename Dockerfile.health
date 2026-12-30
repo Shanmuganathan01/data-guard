@@ -1,0 +1,5 @@
+FROM python:3.11-slim
+WORKDIR /app
+COPY health_service.py ./
+EXPOSE 5002
+CMD ["python", "health_service.py"]

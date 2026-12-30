@@ -1,0 +1,3136 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DataGuard — Zero-Trust Cloud Security Console</title>
+<meta name="description" content="DataGuard Cloud Security Console — Real-time zero-trust policy enforcement, microservice network isolation, live topology visualization, and automated attack simulation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════════════════
+   DATAGUARD DESIGN SYSTEM & CSS VARIABLES
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  --bg-app: #07090e;
+  --bg-primary: #0b0f19;
+  --bg-secondary: #101626;
+  --bg-surface: #141c2e;
+  --bg-elevated: #1a253c;
+  --bg-hover: #22304c;
+  --bg-glass: rgba(16, 22, 38, 0.75);
+  
+  --border-subtle: rgba(100, 140, 210, 0.12);
+  --border-default: rgba(100, 140, 210, 0.22);
+  --border-active: rgba(56, 189, 248, 0.45);
+  --border-highlight: rgba(255, 255, 255, 0.12);
+  
+  --text-primary: #f0f4fc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --text-inverse: #07090e;
+  
+  --cyan: #38bdf8;
+  --teal: #2dd4bf;
+  --green: #10b981;
+  --emerald: #34d399;
+  --red: #f43f5e;
+  --crimson: #ef4444;
+  --amber: #f59e0b;
+  --purple: #a855f7;
+  --blue: #3b82f6;
+  --indigo: #6366f1;
+
+  --accent-cyan: var(--cyan);
+  --accent-teal: var(--teal);
+  --accent-green: var(--emerald);
+  --accent-red: var(--red);
+  --accent-amber: var(--amber);
+  --accent-purple: var(--purple);
+  --accent-blue: var(--blue);
+  
+  --glow-cyan: rgba(56, 189, 248, 0.35);
+  --glow-green: rgba(16, 185, 129, 0.35);
+  --glow-red: rgba(244, 63, 94, 0.35);
+  --glow-amber: rgba(245, 158, 11, 0.3);
+  --glow-purple: rgba(168, 85, 247, 0.3);
+  
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', Cascadia Code, monospace;
+  
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --radius-full: 9999px;
+  
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --shadow-card: 0 10px 30px -10px rgba(0,0,0,0.5), 0 0 1px 1px var(--border-subtle);
+  --shadow-elevated: 0 20px 40px -15px rgba(0,0,0,0.7), 0 0 1px 1px var(--border-default);
+}
+
+[data-theme="cyberpunk"] {
+  --bg-app: #030008;
+  --bg-primary: #0a0014;
+  --bg-secondary: #130024;
+  --bg-surface: #1d0136;
+  --bg-elevated: #29034c;
+  --bg-hover: #3b056c;
+  --bg-glass: rgba(19, 0, 36, 0.8);
+  --cyan: #00f0ff;
+  --accent-cyan: #00f0ff;
+  --purple: #ff007f;
+  --accent-purple: #ff007f;
+  --emerald: #00ff66;
+  --accent-green: #00ff66;
+  --red: #ff003c;
+  --accent-red: #ff003c;
+  --border-subtle: rgba(255, 0, 127, 0.2);
+  --border-default: rgba(0, 240, 255, 0.3);
+  --border-active: rgba(0, 240, 255, 0.8);
+}
+
+[data-theme="light"] {
+  --bg-app: #f1f5f9;
+  --bg-primary: #ffffff;
+  --bg-secondary: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f1f5f9;
+  --bg-hover: #e2e8f0;
+  --bg-glass: rgba(255, 255, 255, 0.85);
+  --border-subtle: rgba(148, 163, 184, 0.2);
+  --border-default: rgba(148, 163, 184, 0.35);
+  --border-active: rgba(14, 165, 233, 0.6);
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
+  --text-inverse: #ffffff;
+  --shadow-card: 0 4px 20px -4px rgba(0,0,0,0.08), 0 0 1px 1px var(--border-subtle);
+}
+
+/* ── Reset & Global ─────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 14px; scroll-behavior: smooth; }
+body {
+  background: var(--bg-app);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── Background Grid & Ambient Glow ─────────────────────────── */
+.cyber-grid {
+  position: fixed;
+  inset: 0;
+  background-image: 
+    linear-gradient(to right, rgba(56, 189, 248, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+  z-index: 0;
+}
+.ambient-glow-1 {
+  position: fixed;
+  top: -150px;
+  right: -100px;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.08) 0%, transparent 70%);
+  filter: blur(60px);
+  pointer-events: none;
+  z-index: 0;
+}
+.ambient-glow-2 {
+  position: fixed;
+  bottom: -200px;
+  left: 100px;
+  width: 700px;
+  height: 700px;
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.06) 0%, transparent 70%);
+  filter: blur(80px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Master App Layout ───────────────────────────────────────── */
+.app-layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  grid-template-rows: 64px 1fr;
+  min-height: 100vh;
+  position: relative;
+  z-index: 1;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   TOP NAVIGATION BAR
+   ═══════════════════════════════════════════════════════════════════ */
+.topbar {
+  grid-column: 1 / -1;
+  background: var(--bg-glass);
+  backdrop-filter: blur(18px) saturate(1.8);
+  -webkit-backdrop-filter: blur(18px) saturate(1.8);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  z-index: 100;
+  position: sticky;
+  top: 0;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.brand-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+.brand-shield {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, #0284c7, #06b6d4, #10b981);
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  box-shadow: 0 0 20px var(--glow-cyan);
+  transition: transform 0.3s var(--ease-spring);
+}
+.brand-container:hover .brand-shield {
+  transform: rotate(-8deg) scale(1.08);
+}
+.brand-info {
+  display: flex;
+  flex-direction: column;
+}
+.brand-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.brand-text {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  background: linear-gradient(135deg, #38bdf8 0%, #2dd4bf 50%, #e0f2fe 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.brand-pill {
+  font-size: 9px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+  background: rgba(56, 189, 248, 0.12);
+  color: var(--cyan);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.brand-subtitle {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.topbar-divider {
+  width: 1px;
+  height: 32px;
+  background: var(--border-default);
+}
+
+.cluster-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cluster-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-surface);
+  padding: 5px 12px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+  transition: border-color 0.2s;
+}
+.cluster-badge:hover {
+  border-color: var(--border-active);
+}
+.status-pulsar {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+  animation: pulseGreen 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+@keyframes pulseGreen {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.4); opacity: 0.5; }
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.topbar-btn {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.2s var(--ease-out);
+}
+.topbar-btn:hover {
+  background: var(--bg-hover);
+  border-color: var(--border-default);
+  color: var(--text-primary);
+  transform: translateY(-1px);
+}
+.topbar-btn.active {
+  background: rgba(56, 189, 248, 0.12);
+  border-color: var(--border-active);
+  color: var(--cyan);
+}
+
+.backend-indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  color: var(--green);
+}
+.backend-indicator.offline {
+  background: rgba(245, 158, 11, 0.1);
+  border-color: rgba(245, 158, 11, 0.3);
+  color: var(--amber);
+}
+
+.live-time-chip {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   SIDEBAR NAVIGATION
+   ═══════════════════════════════════════════════════════════════════ */
+.sidebar {
+  background: var(--bg-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-right: 1px solid var(--border-subtle);
+  padding: 20px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  z-index: 10;
+}
+
+.sidebar-category {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  padding: 12px 12px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s var(--ease-out);
+  border: 1px solid transparent;
+  position: relative;
+  user-select: none;
+}
+.nav-link:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  transform: translateX(2px);
+}
+.nav-link.active {
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.14) 0%, rgba(56, 189, 248, 0.04) 100%);
+  color: var(--cyan);
+  border-color: rgba(56, 189, 248, 0.25);
+}
+.nav-link.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 3.5px;
+  background: linear-gradient(to bottom, var(--cyan), var(--teal));
+  border-radius: 0 4px 4px 0;
+  box-shadow: 0 0 10px var(--glow-cyan);
+}
+.nav-icon-wrap {
+  font-size: 16px;
+  width: 24px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.nav-badge-pill {
+  margin-left: auto;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+.nav-badge-pill.danger {
+  background: rgba(244, 63, 94, 0.15);
+  border-color: rgba(244, 63, 94, 0.35);
+  color: var(--red);
+  animation: pulseAlert 2s infinite;
+}
+@keyframes pulseAlert {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+.sidebar-spacer { flex: 1; }
+
+.zero-trust-posture-card {
+  background: linear-gradient(135deg, rgba(16, 22, 38, 0.9), rgba(26, 37, 60, 0.8));
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow-card);
+}
+.posture-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.posture-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  letter-spacing: 0.05em;
+}
+.posture-score {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--green);
+  font-family: var(--font-mono);
+}
+.posture-bar-track {
+  height: 6px;
+  background: var(--bg-elevated);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.posture-bar-fill {
+  height: 100%;
+  width: 98.4%;
+  background: linear-gradient(90deg, var(--teal), var(--green));
+  border-radius: var(--radius-full);
+  box-shadow: 0 0 10px var(--glow-green);
+}
+.posture-desc {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   MAIN CONTENT AREA & VIEWS
+   ═══════════════════════════════════════════════════════════════════ */
+.main-content {
+  padding: 24px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  position: relative;
+}
+
+.view-panel {
+  display: none;
+  flex-direction: column;
+  gap: 22px;
+  animation: fadeInView 0.35s var(--ease-out);
+}
+.view-panel.active {
+  display: flex;
+}
+@keyframes fadeInView {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Page Header Component ───────────────────────────────────── */
+.view-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.view-header-main h1 {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.view-header-main p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+.view-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   STATS & KPI METRICS GRID
+   ═══════════════════════════════════════════════════════════════════ */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.stat-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  transition: all 0.3s var(--ease-out);
+}
+.stat-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-active);
+  box-shadow: var(--shadow-elevated);
+}
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+}
+.stat-card.total::before { background: linear-gradient(90deg, #38bdf8, #3b82f6); }
+.stat-card.allowed::before { background: linear-gradient(90deg, #10b981, #2dd4bf); }
+.stat-card.blocked::before { background: linear-gradient(90deg, #f43f5e, #fb923c); }
+.stat-card.violations::before { background: linear-gradient(90deg, #f59e0b, #ef4444); }
+
+.stat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.stat-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+.stat-icon-wrapper {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+}
+.stat-card.total .stat-icon-wrapper { background: rgba(56, 189, 248, 0.12); color: var(--cyan); }
+.stat-card.allowed .stat-icon-wrapper { background: rgba(16, 185, 129, 0.12); color: var(--green); }
+.stat-card.blocked .stat-icon-wrapper { background: rgba(244, 63, 94, 0.12); color: var(--red); }
+.stat-card.violations .stat-icon-wrapper { background: rgba(245, 158, 11, 0.12); color: var(--amber); }
+
+.stat-value {
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  margin-bottom: 6px;
+  font-family: var(--font-mono);
+}
+.stat-card.total .stat-value { color: var(--cyan); }
+.stat-card.allowed .stat-value { color: var(--green); }
+.stat-card.blocked .stat-value { color: var(--red); }
+.stat-card.violations .stat-value { color: var(--amber); }
+
+.stat-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+.stat-trend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+}
+.stat-trend.up { color: var(--green); }
+.stat-trend.alert { color: var(--red); }
+
+/* ── Live Alert Banner ───────────────────────────────────────── */
+.alert-banner {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 22px;
+  background: linear-gradient(90deg, rgba(244, 63, 94, 0.14) 0%, rgba(245, 158, 11, 0.08) 100%);
+  border: 1px solid rgba(244, 63, 94, 0.4);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 8px 32px rgba(244, 63, 94, 0.15);
+  animation: slideAlertBanner 0.4s var(--ease-spring);
+  backdrop-filter: blur(10px);
+}
+.alert-banner.show { display: flex; }
+@keyframes slideAlertBanner {
+  from { opacity: 0; transform: translateY(-12px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.alert-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.alert-pulse-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: rgba(244, 63, 94, 0.2);
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  flex-shrink: 0;
+  box-shadow: 0 0 15px var(--glow-red);
+}
+.alert-headline {
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffcad4;
+}
+.alert-details {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+.alert-close-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 18px;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: var(--radius-xs);
+}
+.alert-close-btn:hover { color: var(--text-primary); }
+
+/* ═══════════════════════════════════════════════════════════════════
+   TOPOLOGY CANVAS & INTERACTIVE MICROSERVICE MAP
+   ═══════════════════════════════════════════════════════════════════ */
+.topology-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.card-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: rgba(16, 22, 38, 0.4);
+}
+.card-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.card-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card-tag {
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  background: var(--bg-elevated);
+  padding: 3px 8px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-subtle);
+}
+
+.topology-canvas-container {
+  position: relative;
+  height: 380px;
+  background: radial-gradient(circle at 50% 50%, rgba(20, 28, 46, 0.8) 0%, var(--bg-primary) 100%);
+  overflow: hidden;
+}
+
+/* Zone backgrounds in Topology */
+.topo-zone {
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--border-subtle);
+  background: rgba(255, 255, 255, 0.015);
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+}
+.topo-zone-label {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+.topo-zone.client-tier { left: 2%; width: 26%; }
+.topo-zone.proxy-tier { left: 34%; width: 32%; background: rgba(56, 189, 248, 0.02); border-color: rgba(56, 189, 248, 0.2); }
+.topo-zone.db-tier { right: 2%; width: 26%; background: rgba(168, 85, 247, 0.02); border-color: rgba(168, 85, 247, 0.2); }
+
+/* SVG Connection Network */
+.topo-svg-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.topo-svg-layer path, .topo-svg-layer line {
+  stroke: rgba(100, 140, 210, 0.2);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+  transition: all 0.3s ease;
+}
+.topo-svg-layer .active-link {
+  stroke: var(--cyan);
+  stroke-width: 3;
+  stroke-dasharray: none;
+  filter: drop-shadow(0 0 8px var(--glow-cyan));
+}
+.topo-svg-layer .blocked-link {
+  stroke: var(--red);
+  stroke-width: 3;
+  stroke-dasharray: 4 4;
+  filter: drop-shadow(0 0 10px var(--glow-red));
+}
+
+/* Flying Packets / Particles */
+.packet-particle {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 12px var(--cyan), 0 0 24px rgba(56, 189, 248, 0.6);
+  pointer-events: none;
+  z-index: 25;
+  transform: translate(-50%, -50%);
+}
+.packet-particle.blocked-pulse {
+  background: var(--red);
+  box-shadow: 0 0 14px var(--red), 0 0 28px rgba(244, 63, 94, 0.8);
+}
+
+/* Topology Node Elements */
+.topo-node {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  z-index: 20;
+  transition: transform 0.25s var(--ease-spring);
+  transform: translate(-50%, -50%);
+}
+.topo-node:hover {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+.node-shell {
+  width: 74px;
+  height: 74px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+  border: 1.5px solid var(--border-default);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  position: relative;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  transition: all 0.3s var(--ease-out);
+}
+.topo-node:hover .node-shell {
+  border-color: var(--border-active);
+  box-shadow: 0 12px 32px rgba(56, 189, 248, 0.2);
+}
+.node-avatar { font-size: 24px; line-height: 1; }
+.node-port {
+  font-size: 9px;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.node-status-light {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--green);
+  border: 2px solid var(--bg-surface);
+  box-shadow: 0 0 8px var(--green);
+}
+
+/* Guardian Enforcer Node (Centerpiece) */
+.topo-node.guardian-enforcer .node-shell {
+  width: 90px;
+  height: 90px;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.15), rgba(16, 185, 129, 0.15));
+  border: 2px solid rgba(56, 189, 248, 0.5);
+  box-shadow: 0 0 35px rgba(56, 189, 248, 0.25);
+}
+.topo-node.guardian-enforcer .node-avatar { font-size: 32px; }
+.topo-node.guardian-enforcer .node-shell::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: calc(var(--radius-xl) + 6px);
+  border: 1px dashed rgba(56, 189, 248, 0.3);
+  animation: rotateGuardianRing 12s linear infinite;
+  pointer-events: none;
+}
+@keyframes rotateGuardianRing {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.topo-node.database-node .node-shell {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.08), var(--bg-elevated));
+  border-color: rgba(168, 85, 247, 0.3);
+}
+
+.node-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  text-shadow: 0 2px 6px rgba(0,0,0,0.8);
+}
+.node-subtitle {
+  font-size: 9.5px;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+}
+
+/* Service Health Footer Strip */
+.service-health-strip {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  padding: 12px 20px;
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border-subtle);
+}
+.health-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: var(--bg-elevated);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.health-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 6px var(--green);
+}
+.health-dot.amber { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
+
+/* ═══════════════════════════════════════════════════════════════════
+   TWIN-COLUMN GRID: LIVE AUDIT LOG & SIMULATION CONTROLS
+   ═══════════════════════════════════════════════════════════════════ */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 20px;
+}
+
+.panel-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ── Live Log Stream ─────────────────────────────────────────── */
+.log-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  background: rgba(16, 22, 38, 0.5);
+  border-bottom: 1px solid var(--border-subtle);
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.search-input-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 160px;
+}
+.search-input {
+  width: 100%;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 6px 12px 6px 32px;
+  color: var(--text-primary);
+  font-size: 12px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.search-input:focus {
+  border-color: var(--border-active);
+}
+.search-icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.filter-pill-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.filter-btn {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.filter-btn:hover { color: var(--text-primary); }
+.filter-btn.active {
+  background: var(--cyan);
+  border-color: var(--cyan);
+  color: var(--text-inverse);
+  font-weight: 700;
+}
+
+.log-scroll-area {
+  height: 420px;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--bg-primary);
+}
+
+.log-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-left: 3.5px solid transparent;
+  border-radius: var(--radius-md);
+  transition: all 0.2s var(--ease-out);
+  animation: slideInLog 0.3s var(--ease-spring);
+}
+.log-item:hover {
+  background: var(--bg-elevated);
+  border-color: var(--border-default);
+  transform: translateX(2px);
+}
+.log-item.allow { border-left-color: var(--green); }
+.log-item.deny { border-left-color: var(--red); background: rgba(244, 63, 94, 0.04); }
+@keyframes slideInLog {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.log-icon-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.log-item.allow .log-icon-badge { background: rgba(16, 185, 129, 0.12); color: var(--green); }
+.log-item.deny .log-icon-badge { background: rgba(244, 63, 94, 0.15); color: var(--red); }
+
+.log-content { flex: 1; min-width: 0; }
+.log-primary-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.log-subject { color: var(--cyan); font-family: var(--font-mono); font-size: 12px; }
+.log-arrow { color: var(--text-muted); font-size: 11px; }
+.log-target { color: var(--text-primary); font-family: var(--font-mono); font-size: 12px; }
+.log-op-tag {
+  font-size: 9px;
+  font-family: var(--font-mono);
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+}
+.log-secondary-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 3px;
+  font-family: var(--font-mono);
+}
+
+.decision-badge {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.decision-badge.allow {
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: var(--green);
+}
+.decision-badge.deny {
+  background: rgba(244, 63, 94, 0.15);
+  border: 1px solid rgba(244, 63, 94, 0.35);
+  color: var(--red);
+}
+
+.empty-log-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--text-muted);
+}
+.empty-log-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.6; }
+
+/* ── Interactive Simulation Controls ─────────────────────────── */
+.sim-controls-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.section-group-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 10px 16px 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sim-button-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 0 14px 10px;
+}
+
+.interactive-sim-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  transition: all 0.2s var(--ease-out);
+  position: relative;
+  text-align: left;
+  background: var(--bg-elevated);
+}
+.interactive-sim-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+}
+.interactive-sim-btn:active {
+  transform: scale(0.97);
+}
+
+.interactive-sim-btn.legit {
+  background: rgba(16, 185, 129, 0.08);
+  border-color: rgba(16, 185, 129, 0.2);
+  color: var(--text-primary);
+}
+.interactive-sim-btn.legit:hover {
+  background: rgba(16, 185, 129, 0.15);
+  border-color: var(--green);
+}
+.interactive-sim-btn.attack {
+  background: rgba(244, 63, 94, 0.08);
+  border-color: rgba(244, 63, 94, 0.2);
+  color: var(--text-primary);
+}
+.interactive-sim-btn.attack:hover {
+  background: rgba(244, 63, 94, 0.16);
+  border-color: var(--red);
+}
+
+.sim-btn-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-bottom: 4px;
+}
+.sim-btn-icon { font-size: 16px; }
+.sim-btn-tag {
+  font-size: 9px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+.legit .sim-btn-tag { background: rgba(16, 185, 129, 0.2); color: var(--green); }
+.attack .sim-btn-tag { background: rgba(244, 63, 94, 0.2); color: var(--red); }
+
+.sim-btn-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.sim-btn-desc {
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-top: 2px;
+  font-family: var(--font-mono);
+}
+
+.control-actions-row {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px 16px;
+  border-top: 1px solid var(--border-subtle);
+}
+.primary-action-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-default);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.primary-action-btn:hover {
+  background: var(--bg-hover);
+  border-color: var(--border-active);
+  color: var(--cyan);
+}
+.primary-action-btn.accent-btn {
+  background: linear-gradient(135deg, #0284c7, #06b6d4);
+  color: #ffffff;
+  border: none;
+  box-shadow: 0 4px 16px var(--glow-cyan);
+}
+.primary-action-btn.accent-btn:hover {
+  filter: brightness(1.15);
+  transform: translateY(-1px);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   POLICY MANAGEMENT & SANDBOX VIEW
+   ═══════════════════════════════════════════════════════════════════ */
+.policy-grid-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+}
+.custom-data-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 12.5px;
+}
+.custom-data-table th {
+  background: var(--bg-secondary);
+  color: var(--text-muted);
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.custom-data-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+.custom-data-table tr:hover td {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.yaml-viewer-box {
+  background: #05070c;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #93c5fd;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  height: 380px;
+  overflow-y: auto;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   MODAL & DRAWER SYSTEM
+   ═══════════════════════════════════════════════════════════════════ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(8px);
+  display: none;
+  place-items: center;
+  z-index: 1000;
+  padding: 20px;
+}
+.modal-overlay.open { display: grid; }
+.modal-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xl);
+  width: 100%;
+  max-width: 580px;
+  box-shadow: var(--shadow-elevated);
+  overflow: hidden;
+  animation: popModal 0.3s var(--ease-spring);
+}
+@keyframes popModal {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.modal-body {
+  padding: 24px;
+  max-height: 75vh;
+  overflow-y: auto;
+}
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-secondary);
+}
+
+/* ── Custom Form Inputs ──────────────────────────────────────── */
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.form-field label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+.form-control {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.form-control:focus {
+  border-color: var(--border-active);
+}
+
+/* ── Custom Toast Alerts ─────────────────────────────────────── */
+.toast-shelf {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 999;
+  pointer-events: none;
+}
+.toast-bubble {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-left: 4px solid var(--cyan);
+  padding: 12px 18px;
+  border-radius: var(--radius-md);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  animation: slideToast 0.35s var(--ease-spring);
+  pointer-events: auto;
+}
+.toast-bubble.danger { border-left-color: var(--red); }
+.toast-bubble.success { border-left-color: var(--green); }
+@keyframes slideToast {
+  from { opacity: 0; transform: translateX(30px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   RESPONSIVE QUERIES
+   ═══════════════════════════════════════════════════════════════════ */
+@media (max-width: 1280px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .dashboard-grid { grid-template-columns: 1fr; }
+  .policy-grid-layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px) {
+  .app-layout { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .topbar { padding: 0 16px; }
+  .main-content { padding: 16px; }
+}
+</style>
+</head>
+<body>
+
+<div class="cyber-grid"></div>
+<div class="ambient-glow-1"></div>
+<div class="ambient-glow-2"></div>
+
+<div class="app-layout">
+
+  <!-- ═════════════════════════════════════════════════════════════
+       TOP NAVIGATION BAR
+       ═════════════════════════════════════════════════════════════ -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-container" onclick="switchTab('dashboard')">
+        <div class="brand-shield">🛡️</div>
+        <div class="brand-info">
+          <div class="brand-title-wrap">
+            <span class="brand-text">DataGuard</span>
+            <span class="brand-pill">Zero-Trust v2.4</span>
+          </div>
+          <span class="brand-subtitle">Cloud Security & Microservice Isolation</span>
+        </div>
+      </div>
+
+      <div class="topbar-divider"></div>
+
+      <div class="cluster-meta">
+        <div class="cluster-badge">
+          <span class="status-pulsar"></span>
+          <span>k8s/dataguard-prod</span>
+        </div>
+        <div class="cluster-badge">
+          <span>Calico CNI</span>
+        </div>
+        <div class="cluster-badge">
+          <span>Policy: Default-Deny</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div id="backend-status-badge" class="backend-indicator">
+        <span class="status-pulsar"></span>
+        <span id="backend-status-text">Guardian Active (:8080)</span>
+      </div>
+
+      <button class="topbar-btn" id="btn-sound-toggle" onclick="toggleAudio()" title="Toggle Sound FX">
+        <span id="sound-icon">🔊</span>
+      </button>
+
+      <button class="topbar-btn" id="btn-theme-toggle" onclick="cycleTheme()" title="Switch Color Theme">
+        <span>🎨 Theme</span>
+      </button>
+
+      <div class="live-time-chip" id="live-clock">
+        00:00:00 UTC
+      </div>
+    </div>
+  </header>
+
+  <!-- ═════════════════════════════════════════════════════════════
+       SIDEBAR NAVIGATION
+       ═════════════════════════════════════════════════════════════ -->
+  <nav class="sidebar">
+    <div class="sidebar-category">Core Console</div>
+    <div class="nav-link active" id="nav-dashboard" onclick="switchTab('dashboard')">
+      <span class="nav-icon-wrap">📊</span>
+      <span>Dashboard</span>
+    </div>
+    <div class="nav-link" id="nav-topology" onclick="switchTab('topology')">
+      <span class="nav-icon-wrap">🗺️</span>
+      <span>Topology Map</span>
+      <span class="nav-badge-pill">6 Nodes</span>
+    </div>
+
+    <div class="sidebar-category">Zero-Trust Security</div>
+    <div class="nav-link" id="nav-policies" onclick="switchTab('policies')">
+      <span class="nav-icon-wrap">📜</span>
+      <span>Policy Rules</span>
+      <span class="nav-badge-pill" id="badge-policy-count">6 Active</span>
+    </div>
+    <div class="nav-link" id="nav-enforcement" onclick="switchTab('enforcement')">
+      <span class="nav-icon-wrap">⚡</span>
+      <span>Forensic Audit Log</span>
+    </div>
+    <div class="nav-link" id="nav-violations" onclick="switchTab('violations')">
+      <span class="nav-icon-wrap">🚨</span>
+      <span>Threat Radar</span>
+      <span class="nav-badge-pill danger" id="sidebar-viol-count">0</span>
+    </div>
+
+    <div class="sidebar-category">Infrastructure</div>
+    <div class="nav-link" id="nav-services" onclick="switchTab('services')">
+      <span class="nav-icon-wrap">☸️</span>
+      <span>Pods & Services</span>
+    </div>
+    <div class="nav-link" id="nav-network" onclick="switchTab('network')">
+      <span class="nav-icon-wrap">🌐</span>
+      <span>Network Policies</span>
+    </div>
+
+    <div class="sidebar-category">Testing & Chaos</div>
+    <div class="nav-link" id="nav-simulate" onclick="switchTab('simulate')">
+      <span class="nav-icon-wrap">🎮</span>
+      <span>Attack Simulator</span>
+    </div>
+
+    <div class="sidebar-spacer"></div>
+
+    <div class="zero-trust-posture-card">
+      <div class="posture-header">
+        <span class="posture-title">Zero-Trust Posture</span>
+        <span class="posture-score">98.4%</span>
+      </div>
+      <div class="posture-bar-track">
+        <div class="posture-bar-fill"></div>
+      </div>
+      <div class="posture-desc">All inter-service traffic strictly inspected via Guardian proxy.</div>
+    </div>
+  </nav>
+
+  <!-- ═════════════════════════════════════════════════════════════
+       MAIN CONTENT VIEWS
+       ═════════════════════════════════════════════════════════════ -->
+  <main class="main-content">
+
+    <!-- ── VIEW 1: DASHBOARD (Overview) ────────────────────────── -->
+    <div id="view-dashboard" class="view-panel active">
+      
+      <!-- Top KPIs -->
+      <div class="stats-grid">
+        <div class="stat-card total">
+          <div class="stat-header">
+            <span class="stat-label">Total Inspected</span>
+            <div class="stat-icon-wrapper">📡</div>
+          </div>
+          <div class="stat-value" id="s-total">0</div>
+          <div class="stat-footer">
+            <span>Inter-service requests</span>
+            <span class="stat-trend up">● Realtime</span>
+          </div>
+        </div>
+
+        <div class="stat-card allowed">
+          <div class="stat-header">
+            <span class="stat-label">Authorized (Allow)</span>
+            <div class="stat-icon-wrapper">✅</div>
+          </div>
+          <div class="stat-value" id="s-allow">0</div>
+          <div class="stat-footer">
+            <span>Verified by RBAC policy</span>
+            <span class="stat-trend up">100% Policy Match</span>
+          </div>
+        </div>
+
+        <div class="stat-card blocked">
+          <div class="stat-header">
+            <span class="stat-label">Blocked (Deny)</span>
+            <div class="stat-icon-wrapper">🚫</div>
+          </div>
+          <div class="stat-value" id="s-deny">0</div>
+          <div class="stat-footer">
+            <span>Implicit Default-Deny</span>
+            <span class="stat-trend alert">Zero-Trust Enforced</span>
+          </div>
+        </div>
+
+        <div class="stat-card violations">
+          <div class="stat-header">
+            <span class="stat-label">Threat Violations</span>
+            <div class="stat-icon-wrapper">⚠️</div>
+          </div>
+          <div class="stat-value" id="s-viol">0</div>
+          <div class="stat-footer">
+            <span>Lateral intrusion alerts</span>
+            <span class="stat-trend alert">Active Auditing</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Alert Banner -->
+      <div id="alert-banner" class="alert-banner">
+        <div class="alert-banner-left">
+          <div class="alert-pulse-icon">🚨</div>
+          <div>
+            <div class="alert-headline" id="alert-text">LATERAL MOVEMENT ATTACK INTERCEPTED</div>
+            <div class="alert-details" id="alert-details">Unauthorized access attempt to sensitive Patient PHI database blocked by Guardian Enforcer.</div>
+          </div>
+        </div>
+        <button class="alert-close-btn" onclick="dismissAlert()">✕</button>
+      </div>
+
+      <!-- Infrastructure Topology Preview -->
+      <div class="topology-card">
+        <div class="card-header-bar">
+          <div class="card-title-group">
+            <span class="card-title"><span>🗺️</span> Microservice Microsegmentation Map</span>
+            <span class="card-tag">Interactive Topology</span>
+          </div>
+          <button class="topbar-btn" onclick="switchTab('topology')">Full Screen View ↗</button>
+        </div>
+
+        <div class="topology-canvas-container" id="topology-canvas">
+          <div class="topo-zone client-tier">
+            <span class="topo-zone-label">Client Microservices</span>
+          </div>
+          <div class="topo-zone proxy-tier">
+            <span class="topo-zone-label">Guardian Zero-Trust Proxy</span>
+          </div>
+          <div class="topo-zone db-tier">
+            <span class="topo-zone-label">Isolated Data Tier</span>
+          </div>
+
+          <svg class="topo-svg-layer" id="topo-svg"></svg>
+
+          <!-- Microservice Nodes -->
+          <div class="topo-node" id="node-payment" style="left: 14%; top: 26%;" onclick="inspectNode('payment-service')">
+            <div class="node-shell">
+              <div class="node-status-light"></div>
+              <span class="node-avatar">💳</span>
+              <span class="node-port">:5001</span>
+            </div>
+            <span class="node-title">Payment Svc</span>
+            <span class="node-subtitle">pod/payment-svc-0</span>
+          </div>
+
+          <div class="topo-node" id="node-health" style="left: 14%; top: 74%;" onclick="inspectNode('health-service')">
+            <div class="node-shell">
+              <div class="node-status-light"></div>
+              <span class="node-avatar">🏥</span>
+              <span class="node-port">:5002</span>
+            </div>
+            <span class="node-title">Health Svc</span>
+            <span class="node-subtitle">pod/health-svc-0</span>
+          </div>
+
+          <div class="topo-node" id="node-analytics" style="left: 14%; top: 50%;" onclick="inspectNode('analytics-service')">
+            <div class="node-shell">
+              <div class="node-status-light"></div>
+              <span class="node-avatar">📊</span>
+              <span class="node-port">:5003</span>
+            </div>
+            <span class="node-title">Analytics Svc</span>
+            <span class="node-subtitle">pod/analytics-0</span>
+          </div>
+
+          <!-- Guardian Enforcer (Center) -->
+          <div class="topo-node guardian-enforcer" id="node-guardian" style="left: 50%; top: 50%;" onclick="inspectNode('guardian-enforcer')">
+            <div class="node-shell">
+              <div class="node-status-light"></div>
+              <span class="node-avatar">🛡️</span>
+              <span class="node-port" style="color:var(--cyan)">:8080</span>
+            </div>
+            <span class="node-title" style="color:var(--cyan)">Guardian Enforcer</span>
+            <span class="node-subtitle">svc/enforcer-proxy</span>
+          </div>
+
+          <!-- Database Storage Nodes -->
+          <div class="topo-node database-node" id="node-payments-db" style="left: 86%; top: 22%;" onclick="inspectNode('payments-db')">
+            <div class="node-shell">
+              <div class="node-status-light"></div>
+              <span class="node-avatar">🗄️</span>
+              <span class="node-port" style="color:var(--purple)">DB-FIN</span>
+            </div>
+            <span class="node-title">Payments DB</span>
+            <span class="node-subtitle">pvc/payments-data</span>
+          </div>
+
+          <div class="topo-node database-node" id="node-patient-db" style="left: 86%; top: 50%;" onclick="inspectNode('patient-db')">
+            <div class="node-shell">
+              <div class="node-status-light"></div>
+              <span class="node-avatar">🔒</span>
+              <span class="node-port" style="color:var(--red)">DB-PHI</span>
+            </div>
+            <span class="node-title" style="color:#fda4af">Patient DB (PHI)</span>
+            <span class="node-subtitle">pvc/patient-records</span>
+          </div>
+
+          <div class="topo-node database-node" id="node-metrics-db" style="left: 86%; top: 78%;" onclick="inspectNode('metrics-db')">
+            <div class="node-shell">
+              <div class="node-status-light"></div>
+              <span class="node-avatar">📈</span>
+              <span class="node-port" style="color:var(--purple)">DB-TS</span>
+            </div>
+            <span class="node-title">Metrics DB</span>
+            <span class="node-subtitle">pvc/timeseries-data</span>
+          </div>
+        </div>
+
+        <div class="service-health-strip">
+          <div class="health-chip"><span class="health-dot"></span><span>Guardian (:8080)</span></div>
+          <div class="health-chip"><span class="health-dot"></span><span>Payment (:5001)</span></div>
+          <div class="health-chip"><span class="health-dot"></span><span>Health (:5002)</span></div>
+          <div class="health-chip"><span class="health-dot"></span><span>Analytics (:5003)</span></div>
+          <div class="health-chip"><span class="health-dot"></span><span>Calico Daemon</span></div>
+          <div class="health-chip"><span class="health-dot"></span><span>DB Cluster</span></div>
+        </div>
+      </div>
+
+      <!-- Twin Grid: Live Log & Quick Simulator -->
+      <div class="dashboard-grid">
+        
+        <!-- Live Audit Stream -->
+        <div class="panel-card">
+          <div class="card-header-bar">
+            <div class="card-title-group">
+              <span class="card-title"><span>📋</span> Real-Time Audit Log</span>
+              <span class="card-tag" id="log-count">0 events</span>
+            </div>
+            <div class="filter-pill-group">
+              <button class="filter-btn active" onclick="setLogFilter('ALL')">All</button>
+              <button class="filter-btn" onclick="setLogFilter('ALLOW')">Allow</button>
+              <button class="filter-btn" onclick="setLogFilter('DENY')">Deny</button>
+            </div>
+          </div>
+
+          <div class="log-toolbar">
+            <div class="search-input-wrap">
+              <span class="search-icon">🔍</span>
+              <input type="text" class="search-input" id="log-search-input" placeholder="Search service, target, or operation..." oninput="filterLogs()">
+            </div>
+            <button class="topbar-btn" onclick="exportLogsCSV()">Export CSV</button>
+          </div>
+
+          <div class="log-scroll-area" id="log-container">
+            <div class="empty-log-state">
+              <div class="empty-log-icon">🛡️</div>
+              <div style="font-weight:700;font-size:14px;color:var(--text-primary);margin-bottom:4px;">Guardian Zero-Trust Proxy Active</div>
+              <div>Click any simulation scenario to generate real-time traffic and audit telemetry.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Simulation Quick Console -->
+        <div class="panel-card">
+          <div class="card-header-bar">
+            <div class="card-title-group">
+              <span class="card-title"><span>🎮</span> Threat & Traffic Sandbox</span>
+            </div>
+            <span class="card-tag">Scenario Launcher</span>
+          </div>
+
+          <div class="sim-controls-wrapper">
+            <div class="section-group-label" style="color:var(--green)">
+              <span>●</span> Authorized Legitimate Requests (ALLOW)
+            </div>
+            <div class="sim-button-grid">
+              <button class="interactive-sim-btn legit" onclick="sim('payment-service','payments-db','READ')">
+                <div class="sim-btn-header">
+                  <span class="sim-btn-icon">💳</span>
+                  <span class="sim-btn-tag">ALLOW</span>
+                </div>
+                <div class="sim-btn-title">Payment → Payments DB</div>
+                <div class="sim-btn-desc">READ Transactions</div>
+              </button>
+
+              <button class="interactive-sim-btn legit" onclick="sim('health-service','patient-db','READ')">
+                <div class="sim-btn-header">
+                  <span class="sim-btn-icon">🏥</span>
+                  <span class="sim-btn-tag">ALLOW</span>
+                </div>
+                <div class="sim-btn-title">Health → Patient DB</div>
+                <div class="sim-btn-desc">READ Health PHI</div>
+              </button>
+
+              <button class="interactive-sim-btn legit" onclick="sim('health-service','patient-db','WRITE')">
+                <div class="sim-btn-header">
+                  <span class="sim-btn-icon">✍️</span>
+                  <span class="sim-btn-tag">ALLOW</span>
+                </div>
+                <div class="sim-btn-title">Health → Patient DB</div>
+                <div class="sim-btn-desc">WRITE EHR Record</div>
+              </button>
+
+              <button class="interactive-sim-btn legit" onclick="sim('analytics-service','metrics-db','READ')">
+                <div class="sim-btn-header">
+                  <span class="sim-btn-icon">📊</span>
+                  <span class="sim-btn-tag">ALLOW</span>
+                </div>
+                <div class="sim-btn-title">Analytics → Metrics</div>
+                <div class="sim-btn-desc">READ Prometheus TS</div>
+              </button>
+            </div>
+
+            <div class="section-group-label" style="color:var(--red)">
+              <span>●</span> Lateral Movement & Attacks (DENY)
+            </div>
+            <div class="sim-button-grid">
+              <button class="interactive-sim-btn attack" onclick="sim('payment-service','patient-db','READ')">
+                <div class="sim-btn-header">
+                  <span class="sim-btn-icon">💀</span>
+                  <span class="sim-btn-tag">DENIED</span>
+                </div>
+                <div class="sim-btn-title">Payment → Patient DB</div>
+                <div class="sim-btn-desc">Lateral PHI Breach</div>
+              </button>
+
+              <button class="interactive-sim-btn attack" onclick="sim('payment-service','patient-db','WRITE')">
+                <div class="sim-btn-header">
+                  <span class="sim-btn-icon">☠️</span>
+                  <span class="sim-btn-tag">DENIED</span>
+                </div>
+                <div class="sim-btn-title">Payment → Patient DB</div>
+                <div class="sim-btn-desc">Ransomware Injection</div>
+              </button>
+
+              <button class="interactive-sim-btn attack" onclick="sim('analytics-service','patient-db','READ')">
+                <div class="sim-btn-header">
+                  <span class="sim-btn-icon">🔓</span>
+                  <span class="sim-btn-tag">DENIED</span>
+                </div>
+                <div class="sim-btn-title">Analytics → Patient DB</div>
+                <div class="sim-btn-desc">Exfiltration Attempt</div>
+              </button>
+
+              <button class="interactive-sim-btn attack" onclick="sim('health-service','payments-db','READ')">
+                <div class="sim-btn-header">
+                  <span class="sim-btn-icon">⚡</span>
+                  <span class="sim-btn-tag">DENIED</span>
+                </div>
+                <div class="sim-btn-title">Health → Payments DB</div>
+                <div class="sim-btn-desc">Cross-Tenant Snoop</div>
+              </button>
+            </div>
+
+            <div class="control-actions-row">
+              <button class="primary-action-btn" onclick="clearLog()">🗑️ Clear Log</button>
+              <button class="primary-action-btn accent-btn" id="btn-auto-demo" onclick="toggleAutoDemo()">▶️ Auto Chaos Demo</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ── VIEW 2: TOPOLOGY MAP (Dedicated Full-Featured Visualizer) ────── -->
+    <div id="view-topology" class="view-panel">
+      <div class="view-header">
+        <div class="view-header-main">
+          <h1><span>🗺️</span> Zero-Trust Microsegmentation Map</h1>
+          <p>Real-time visual architecture showing container network boundaries, Guardian proxy mediation, and active data flows.</p>
+        </div>
+        <div class="view-header-actions">
+          <button class="primary-action-btn accent-btn" onclick="runScenarioA()">▶️ Test Legitimate Flow</button>
+          <button class="primary-action-btn" style="border-color:rgba(244,63,94,0.4);color:#fda4af;" onclick="runScenarioB()">🛑 Test Lateral Attack</button>
+          <button class="topbar-btn active" onclick="drawTopology()">⟳ Redraw Links</button>
+        </div>
+      </div>
+
+      <div class="topology-card" style="height:520px;">
+        <div class="card-header-bar">
+          <div class="card-title-group">
+            <span class="card-title"><span>☸️</span> Kubernetes Namespace: <code>dataguard</code></span>
+            <span class="card-tag">Calico Network Isolation Active</span>
+          </div>
+          <div style="font-size:12px;color:var(--text-secondary);display:flex;align-items:center;gap:12px;">
+            <span>Click any node for spec inspection</span>
+          </div>
+        </div>
+
+        <div class="topology-canvas-container" id="full-topology-canvas" style="height:100%;">
+          <!-- Microsegmentation Zone Background Overlays -->
+          <div class="topo-zone client-tier">
+            <span class="topo-zone-label">Untrusted Client Services</span>
+          </div>
+          <div class="topo-zone proxy-tier">
+            <span class="topo-zone-label">Guardian Zero-Trust Proxy Gateway</span>
+          </div>
+          <div class="topo-zone db-tier">
+            <span class="topo-zone-label">Restricted Data Storage (PHI / Fin)</span>
+          </div>
+
+          <svg class="topo-svg-layer" id="full-topo-svg"></svg>
+
+          <!-- Microservice Nodes in Full View -->
+          <div class="topo-node" id="full-node-payment" style="left: 14%; top: 24%;" onclick="inspectNode('payment-service')">
+            <div class="node-shell">
+              <div class="node-status-light"></div>
+              <span class="node-avatar">💳</span>
+              <span class="node-port">:5001</span>
+            </div>
+            <span class="node-title">Payment Svc</span>
+            <span class="node-subtitle">pod/payment-svc-0</span>
+          </div>
+
+          <div class="topo-node" id="full-node-health" style="left: 14%; top: 76%;" onclick="inspectNode('health-service')">
+            <div class="node-shell">
+              <div class="node-status-light"></div>
+              <span class="node-avatar">🏥</span>
+              <span class="node-port">:5002</span>
+            </div>
+            <span class="node-title">Health Svc</span>
+            <span class="node-subtitle">pod/health-svc-0</span>
+          </div>
+
+          <div class="topo-node" id="full-node-analytics" style="left: 14%; top: 50%;" onclick="inspectNode('analytics-service')">
+            <div class="node-shell">
+              <div class="node-status-light"></div>
+              <span class="node-avatar">📊</span>
+              <span class="node-port">:5003</span>
+            </div>
+            <span class="node-title">Analytics Svc</span>
+            <span class="node-subtitle">pod/analytics-0</span>
+          </div>
+
+          <!-- Guardian Enforcer (Center) -->
+          <div class="topo-node guardian-enforcer" id="full-node-guardian" style="left: 50%; top: 50%;" onclick="inspectNode('guardian-enforcer')">
+            <div class="node-shell">
+              <div class="node-status-light"></div>
+              <span class="node-avatar">🛡️</span>
+              <span class="node-port" style="color:var(--cyan)">:8080</span>
+            </div>
+            <span class="node-title" style="color:var(--cyan);font-size:12px;">Guardian Enforcer</span>
+            <span class="node-subtitle">svc/enforcer-proxy</span>
+          </div>
+
+          <!-- Database Storage Nodes -->
+          <div class="topo-node database-node" id="full-node-payments-db" style="left: 86%; top: 22%;" onclick="inspectNode('payments-db')">
+            <div class="node-shell">
+              <div class="node-status-light"></div>
+              <span class="node-avatar">🗄️</span>
+              <span class="node-port" style="color:var(--purple)">DB-FIN</span>
+            </div>
+            <span class="node-title">Payments DB</span>
+            <span class="node-subtitle">pvc/payments-data</span>
+          </div>
+
+          <div class="topo-node database-node" id="full-node-patient-db" style="left: 86%; top: 50%;" onclick="inspectNode('patient-db')">
+            <div class="node-shell">
+              <div class="node-status-light"></div>
+              <span class="node-avatar">🔒</span>
+              <span class="node-port" style="color:var(--red)">DB-PHI</span>
+            </div>
+            <span class="node-title" style="color:#fda4af">Patient DB (PHI)</span>
+            <span class="node-subtitle">pvc/patient-records</span>
+          </div>
+
+          <div class="topo-node database-node" id="full-node-metrics-db" style="left: 86%; top: 78%;" onclick="inspectNode('metrics-db')">
+            <div class="node-shell">
+              <div class="node-status-light"></div>
+              <span class="node-avatar">📈</span>
+              <span class="node-port" style="color:var(--purple)">DB-TS</span>
+            </div>
+            <span class="node-title">Metrics DB</span>
+            <span class="node-subtitle">pvc/timeseries-data</span>
+          </div>
+
+          <!-- Interactive Floating Legend -->
+          <div style="position:absolute;bottom:16px;left:16px;background:var(--bg-glass);padding:12px 16px;border-radius:var(--radius-md);border:1px solid var(--border-default);font-size:11.5px;color:var(--text-secondary);z-index:30;backdrop-filter:blur(8px);">
+            <div style="font-weight:700;color:var(--text-primary);margin-bottom:4px;">Flow Indicators</div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;"><span style="width:14px;height:3px;background:var(--cyan);border-radius:2px;"></span> Cyan Link: Authorized RBAC Traffic (ALLOW)</div>
+            <div style="display:flex;align-items:center;gap:8px;"><span style="width:14px;height:3px;background:var(--red);border-radius:2px;"></span> Red Link: Intercepted Lateral Attack (DENY)</div>
+          </div>
+        </div>
+
+        <div class="service-health-strip">
+          <div class="health-chip"><span class="health-dot"></span><span>Guardian (:8080)</span></div>
+          <div class="health-chip"><span class="health-dot"></span><span>Payment (:5001)</span></div>
+          <div class="health-chip"><span class="health-dot"></span><span>Health (:5002)</span></div>
+          <div class="health-chip"><span class="health-dot"></span><span>Analytics (:5003)</span></div>
+          <div class="health-chip"><span class="health-dot"></span><span>Calico Daemon</span></div>
+          <div class="health-chip"><span class="health-dot"></span><span>DB Cluster</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── VIEW 3: POLICIES (Matrix & YAML) ────────────────────── -->
+    <div id="view-policies" class="view-panel">
+      <div class="view-header">
+        <div class="view-header-main">
+          <h1><span>📜</span> Declarative Security Policies</h1>
+          <p>Attribute-Based Access Control (ABAC) and Role-Based Rules defined in <code>policies.yaml</code>.</p>
+        </div>
+        <div class="view-header-actions">
+          <button class="primary-action-btn accent-btn" onclick="openCustomTestModal()">🧪 Test Custom Rule</button>
+        </div>
+      </div>
+
+      <div class="policy-grid-layout">
+        
+        <div class="panel-card">
+          <div class="card-header-bar">
+            <span class="card-title"><span>📋</span> Active Policy Matrix</span>
+            <span class="card-tag">6 Enforced Rules</span>
+          </div>
+          <div class="table-wrapper">
+            <table class="custom-data-table">
+              <thead>
+                <tr>
+                  <th>Subject (Service)</th>
+                  <th>Target (Resource)</th>
+                  <th>Operations</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="policy-table-body">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="card-header-bar">
+            <span class="card-title"><span>📄</span> policies.yaml Source</span>
+            <button class="topbar-btn" onclick="copyPolicyYaml()">📋 Copy YAML</button>
+          </div>
+          <div style="padding:14px;">
+            <div class="yaml-viewer-box" id="yaml-code-view">
+# DataGuard Declarative Policies
+policies:
+  - subject: payment-service
+    target: payments-db
+    operations: [READ, WRITE]
+    action: ALLOW
+
+  - subject: payment-service
+    target: patient-db
+    operations: [READ, WRITE]
+    action: DENY
+
+  - subject: health-service
+    target: patient-db
+    operations: [READ, WRITE]
+    action: ALLOW
+
+  - subject: health-service
+    target: payments-db
+    operations: [READ, WRITE]
+    action: DENY
+
+  - subject: analytics-service
+    target: patient-db
+    operations: [READ, WRITE]
+    action: DENY
+
+  - subject: analytics-service
+    target: metrics-db
+    operations: [READ]
+    action: ALLOW
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── VIEW 4: FORENSIC AUDIT LOG ──────────────────────────── -->
+    <div id="view-enforcement" class="view-panel">
+      <div class="view-header">
+        <div class="view-header-main">
+          <h1><span>⚡</span> Forensic Enforcement Audit Trail</h1>
+          <p>Cryptographically timestamped record of every authorization check, decision, and payload inspection.</p>
+        </div>
+        <div class="view-header-actions">
+          <button class="topbar-btn" onclick="exportLogsJSON()">Export JSON</button>
+          <button class="topbar-btn" onclick="exportLogsCSV()">Export CSV</button>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="log-toolbar">
+          <div class="search-input-wrap">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="search-input" id="full-log-search" placeholder="Search full audit history by service, timestamp or status..." oninput="filterFullLogs()">
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table class="custom-data-table">
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Subject Service</th>
+                <th>Target Resource</th>
+                <th>Operation</th>
+                <th>Policy Decision</th>
+                <th>Security Context</th>
+              </tr>
+            </thead>
+            <tbody id="full-audit-table-body">
+              <!-- Dynamically populated from LOG array -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── VIEW 5: THREAT RADAR & VIOLATIONS ───────────────────── -->
+    <div id="view-violations" class="view-panel">
+      <div class="view-header">
+        <div class="view-header-main">
+          <h1><span>🚨</span> Threat Radar & Lateral Movement Mitigations</h1>
+          <p>Real-time intrusion detection for microservices attempting to pivot across unpermitted boundaries.</p>
+        </div>
+      </div>
+
+      <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr);">
+        <div class="stat-card blocked">
+          <div class="stat-header">
+            <span class="stat-label">MITRE ATT&CK: Lateral Movement</span>
+            <div class="stat-icon-wrapper">🛑</div>
+          </div>
+          <div class="stat-value" id="viol-count-threats">0</div>
+          <div class="stat-footer"><span>Technique T1021 Mitigated</span></div>
+        </div>
+        <div class="stat-card total">
+          <div class="stat-header">
+            <span class="stat-label">PHI Data Exfiltration Blocked</span>
+            <div class="stat-icon-wrapper">🔒</div>
+          </div>
+          <div class="stat-value" id="phi-blocked-count">0</div>
+          <div class="stat-footer"><span>HIPAA Compliance Safeguard</span></div>
+        </div>
+        <div class="stat-card allowed">
+          <div class="stat-header">
+            <span class="stat-label">Enforcement Response Time</span>
+            <div class="stat-icon-wrapper">⚡</div>
+          </div>
+          <div class="stat-value">1.4ms</div>
+          <div class="stat-footer"><span>Sub-millisecond latency</span></div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="card-header-bar">
+          <span class="card-title"><span>⚠️</span> Threat Intelligence & Incident Feed</span>
+          <span class="card-tag">Zero-Trust Intrusion Telemetry</span>
+        </div>
+        <div class="log-scroll-area" id="violations-feed" style="height:350px;">
+          <div class="empty-log-state">
+            <div class="empty-log-icon">✅</div>
+            <div style="font-weight:700;font-size:14px;color:var(--text-primary);margin-bottom:4px;">No Unmitigated Threats</div>
+            <div>All lateral attempts are automatically intercepted and quarantined.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── VIEW 6: PODS & SERVICES INVENTORY ───────────────────── -->
+    <div id="view-services" class="view-panel">
+      <div class="view-header">
+        <div class="view-header-main">
+          <h1><span>☸️</span> Kubernetes Services & Pod Inventory</h1>
+          <p>Microservice instances isolated inside the <code>dataguard</code> namespace.</p>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="table-wrapper">
+          <table class="custom-data-table">
+            <thead>
+              <tr>
+                <th>Pod Name</th>
+                <th>Namespace</th>
+                <th>Container Image</th>
+                <th>Cluster IP / Port</th>
+                <th>Restarts</th>
+                <th>Health Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>guardian-enforcer-7d9fb4-xk92</strong></td>
+                <td><span class="card-tag">dataguard</span></td>
+                <td><code>dataguard/enforcer:v1.0</code></td>
+                <td><code>10.96.0.80:8080</code></td>
+                <td>0</td>
+                <td><span class="decision-badge allow">RUNNING</span></td>
+              </tr>
+              <tr>
+                <td><strong>payment-service-58cb4-m291</strong></td>
+                <td><span class="card-tag">dataguard</span></td>
+                <td><code>dataguard/payment:v1.0</code></td>
+                <td><code>10.96.0.51:5001</code></td>
+                <td>0</td>
+                <td><span class="decision-badge allow">RUNNING</span></td>
+              </tr>
+              <tr>
+                <td><strong>health-service-91fd8-k711</strong></td>
+                <td><span class="card-tag">dataguard</span></td>
+                <td><code>dataguard/health:v1.0</code></td>
+                <td><code>10.96.0.52:5002</code></td>
+                <td>0</td>
+                <td><span class="decision-badge allow">RUNNING</span></td>
+              </tr>
+              <tr>
+                <td><strong>analytics-service-67ba2-p904</strong></td>
+                <td><span class="card-tag">dataguard</span></td>
+                <td><code>dataguard/analytics:v1.0</code></td>
+                <td><code>10.96.0.53:5003</code></td>
+                <td>0</td>
+                <td><span class="decision-badge allow">RUNNING</span></td>
+              </tr>
+              <tr>
+                <td><strong>patient-db-0 (StatefulSet)</strong></td>
+                <td><span class="card-tag">dataguard</span></td>
+                <td><code>postgres:15-alpine</code></td>
+                <td><code>10.96.0.91:5432</code></td>
+                <td>0</td>
+                <td><span class="decision-badge allow">RUNNING</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── VIEW 7: NETWORK POLICIES (Calico CNI) ──────────────── -->
+    <div id="view-network" class="view-panel">
+      <div class="view-header">
+        <div class="view-header-main">
+          <h1><span>🌐</span> Calico CNI Network Policies</h1>
+          <p>Default-Deny microsegmentation rules blocking direct container-to-container bypassing.</p>
+        </div>
+      </div>
+
+      <div class="policy-grid-layout">
+        <div class="panel-card">
+          <div class="card-header-bar">
+            <span class="card-title"><span>🛡️</span> Ingress Isolation Rules</span>
+          </div>
+          <div style="padding:18px;font-size:13px;line-height:1.6;color:var(--text-secondary);">
+            <p>Under DataGuard's Kubernetes Calico deployment:</p>
+            <ul style="margin:12px 0 12px 20px;">
+              <li><strong>Default-Deny Ingress:</strong> All direct pod-to-pod network traffic is denied at the Linux kernel packet filtering level (eBPF / iptables).</li>
+              <li><strong>Proxy Enforcement:</strong> Microservices are strictly permitted to egress ONLY to the Guardian Enforcer service on port 8080.</li>
+              <li><strong>Database Protection:</strong> Database pods accept incoming connections strictly from the Guardian Enforcer IP.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="card-header-bar">
+            <span class="card-title"><span>📄</span> k8s/network-policy.yaml</span>
+          </div>
+          <div style="padding:14px;">
+            <div class="yaml-viewer-box">
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: dataguard
+spec:
+  podSelector: {}
+  policyTypes:
+  - Ingress
+  - Egress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-guardian-ingress
+  namespace: dataguard
+spec:
+  podSelector:
+    matchLabels:
+      app: guardian-enforcer
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          role: client-service
+    ports:
+    - protocol: TCP
+      port: 8080
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── VIEW 8: ATTACK SIMULATOR & CHAOS LAB ────────────────── -->
+    <div id="view-simulate" class="view-panel">
+      <div class="view-header">
+        <div class="view-header-main">
+          <h1><span>🎮</span> Attack Simulator & Chaos Center</h1>
+          <p>Launch live adversarial attack scenarios to stress-test Zero-Trust boundaries.</p>
+        </div>
+      </div>
+
+      <div class="policy-grid-layout">
+        
+        <div class="panel-card">
+          <div class="card-header-bar">
+            <span class="card-title"><span>🧪</span> Multi-Stage Attack Scenarios</span>
+          </div>
+          <div style="padding:16px;display:flex;flex-direction:column;gap:12px;">
+            
+            <div style="background:var(--bg-elevated);padding:14px;border-radius:var(--radius-md);border:1px solid var(--border-subtle);">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <span style="font-weight:700;font-size:13px;color:var(--text-primary)">Scenario A: Legitimate Payment & PHI Flow</span>
+                <span class="decision-badge allow">LEGITIMATE</span>
+              </div>
+              <div style="font-size:11.5px;color:var(--text-secondary);margin-bottom:10px;">Executes legitimate operations for Payment Service and Health Service. Both should be granted.</div>
+              <button class="primary-action-btn" onclick="runScenarioA()">▶️ Run Scenario A</button>
+            </div>
+
+            <div style="background:var(--bg-elevated);padding:14px;border-radius:var(--radius-md);border:1px solid rgba(244,63,94,0.3);">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <span style="font-weight:700;font-size:13px;color:#fda4af">Scenario B: Compromised Payment Svc Lateral Pivot</span>
+                <span class="decision-badge deny">ATTACK</span>
+              </div>
+              <div style="font-size:11.5px;color:var(--text-secondary);margin-bottom:10px;">Simulates a compromised Payment microservice attempting to exfiltrate and overwrite patient records in Patient DB.</div>
+              <button class="primary-action-btn accent-btn" style="background:linear-gradient(135deg,#e11d48,#be123c)" onclick="runScenarioB()">🛑 Execute Lateral Attack</button>
+            </div>
+
+            <div style="background:var(--bg-elevated);padding:14px;border-radius:var(--radius-md);border:1px solid var(--border-subtle);">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <span style="font-weight:700;font-size:13px;color:var(--text-primary)">Scenario C: Continuous Stress Simulation</span>
+                <span class="card-tag">CHAOS</span>
+              </div>
+              <div style="font-size:11.5px;color:var(--text-secondary);margin-bottom:10px;">Fires mixed random valid traffic and malicious probes at 1.5s intervals.</div>
+              <button class="primary-action-btn" id="btn-chaos-runner" onclick="toggleAutoDemo()">⚡ Launch Chaos Loop</button>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="card-header-bar">
+            <span class="card-title"><span>🛠️</span> Custom Payload Forge</span>
+          </div>
+          <div style="padding:18px;">
+            <div class="form-field">
+              <label>Source Microservice (Subject)</label>
+              <select class="form-control" id="custom-subject">
+                <option value="payment-service">payment-service</option>
+                <option value="health-service">health-service</option>
+                <option value="analytics-service">analytics-service</option>
+                <option value="untrusted-guest-svc">untrusted-guest-svc (Rogue)</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label>Destination Target Resource</label>
+              <select class="form-control" id="custom-target">
+                <option value="payments-db">payments-db (Financial)</option>
+                <option value="patient-db">patient-db (Confidential PHI)</option>
+                <option value="metrics-db">metrics-db (Telemetry)</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label>Requested Operation</label>
+              <select class="form-control" id="custom-operation">
+                <option value="READ">READ</option>
+                <option value="WRITE">WRITE</option>
+                <option value="DELETE">DELETE</option>
+              </select>
+            </div>
+            <button class="primary-action-btn accent-btn" style="width:100%;margin-top:10px;" onclick="sendCustomPayload()">🚀 Intercept & Evaluate Request</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ═════════════════════════════════════════════════════════════
+     MODAL: NODE INSPECTOR DRAWER
+     ═════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="node-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="font-size:22px;" id="modal-node-icon">🛡️</span>
+        <div>
+          <div style="font-weight:800;font-size:16px;color:var(--text-primary)" id="modal-node-title">Node Inspector</div>
+          <div style="font-size:11px;color:var(--text-muted);font-family:var(--font-mono)" id="modal-node-subtitle">k8s spec</div>
+        </div>
+      </div>
+      <button class="alert-close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-node-body">
+      <!-- Injected node details -->
+    </div>
+    <div class="modal-footer">
+      <button class="primary-action-btn" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-shelf" id="toast-container"></div>
+
+<!-- ═════════════════════════════════════════════════════════════
+     CONSOLE LOGIC & WEB AUDIO ENGINE
+     ═════════════════════════════════════════════════════════════ -->
+<script>
+const GUARDIAN = "http://localhost:8080";
+let logCount = 0;
+let alertTimer;
+let audioEnabled = true;
+let currentFilter = "ALL";
+let currentTheme = "dark";
+let backendOnline = false;
+
+// In-Memory Stats & History
+const stats = { total: 0, allowed: 0, denied: 0, violations: 0 };
+const auditLogs = [];
+
+// ── Web Audio Synthesizer (Zero External Libs) ────────────────
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtxInstance = null;
+
+function getAudioContext() {
+  if (!audioCtxInstance && AudioCtx) {
+    audioCtxInstance = new AudioCtx();
+  }
+  if (audioCtxInstance && audioCtxInstance.state === "suspended") {
+    audioCtxInstance.resume();
+  }
+  return audioCtxInstance;
+}
+
+function playSound(type) {
+  if (!audioEnabled) return;
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    if (type === "allow") {
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
+      osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.12); // A5
+      gain.gain.setValueAtTime(0.12, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.15);
+    } else if (type === "deny") {
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(220, ctx.currentTime); // A3
+      osc.frequency.setValueAtTime(164.81, ctx.currentTime + 0.08); // E3
+      gain.gain.setValueAtTime(0.2, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.25);
+    } else if (type === "click") {
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(900, ctx.currentTime);
+      gain.gain.setValueAtTime(0.05, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.05);
+    }
+  } catch (e) {
+    // Audio not permitted without user gesture yet
+  }
+}
+
+function toggleAudio() {
+  audioEnabled = !audioEnabled;
+  document.getElementById("sound-icon").textContent = audioEnabled ? "🔊" : "🔇";
+  showToast(audioEnabled ? "Audio effects enabled" : "Audio muted", "success");
+}
+
+function cycleTheme() {
+  const themes = ["dark", "cyberpunk", "light"];
+  const nextIdx = (themes.indexOf(currentTheme) + 1) % themes.length;
+  currentTheme = themes[nextIdx];
+  document.documentElement.setAttribute("data-theme", currentTheme);
+  showToast(`Theme switched to: ${currentTheme.toUpperCase()}`, "success");
+}
+
+// ── Live UTC Clock ────────────────────────────────────────────
+function updateClock() {
+  const now = new Date();
+  document.getElementById("live-clock").textContent =
+    now.toLocaleTimeString("en-US", { hour12: false }) + " UTC";
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ── Tab View Switching ────────────────────────────────────────
+function switchTab(tabId) {
+  playSound("click");
+  document.querySelectorAll(".nav-link").forEach(el => el.classList.remove("active"));
+  document.querySelectorAll(".view-panel").forEach(el => el.classList.remove("active"));
+
+  const targetNav = document.getElementById("nav-" + tabId);
+  const targetView = document.getElementById("view-" + tabId);
+
+  if (targetNav) targetNav.classList.add("active");
+  if (targetView) targetView.classList.add("active");
+
+  setTimeout(drawTopology, 50);
+}
+
+// ── Stat Animations & DOM Updates ─────────────────────────────
+function updateStats(newStats) {
+  const s = newStats || stats;
+  animateValue("s-total", s.total);
+  animateValue("s-allow", s.allowed);
+  animateValue("s-deny", s.denied);
+  animateValue("s-viol", s.violations);
+
+  const violThreats = document.getElementById("viol-count-threats");
+  if (violThreats) violThreats.textContent = s.violations;
+
+  const phiBlocked = document.getElementById("phi-blocked-count");
+  if (phiBlocked) phiBlocked.textContent = s.violations;
+
+  const sidebarBadge = document.getElementById("sidebar-viol-count");
+  if (sidebarBadge) sidebarBadge.textContent = s.violations;
+}
+
+function animateValue(id, target) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const current = parseInt(el.textContent) || 0;
+  if (current === target) { el.textContent = target; return; }
+  el.textContent = target;
+  el.style.transform = "scale(1.15)";
+  el.style.transition = "transform 0.25s var(--ease-spring)";
+  setTimeout(() => { el.style.transform = "scale(1)"; }, 250);
+}
+
+// ── Alerts & Toasts ───────────────────────────────────────────
+function showAlert(msg, details) {
+  const banner = document.getElementById("alert-banner");
+  document.getElementById("alert-text").textContent = "🚨 LATERAL INTRUSION BLOCKED: " + msg;
+  if (details) document.getElementById("alert-details").textContent = details;
+  banner.classList.add("show");
+  clearTimeout(alertTimer);
+  alertTimer = setTimeout(() => banner.classList.remove("show"), 6000);
+}
+
+function dismissAlert() {
+  document.getElementById("alert-banner").classList.remove("show");
+}
+
+function showToast(msg, type = "normal") {
+  const container = document.getElementById("toast-container");
+  const bubble = document.createElement("div");
+  bubble.className = `toast-bubble ${type}`;
+  bubble.innerHTML = `<span>${type === "danger" ? "🚨" : type === "success" ? "✅" : "ℹ️"}</span> <span>${msg}</span>`;
+  container.appendChild(bubble);
+  setTimeout(() => {
+    bubble.style.opacity = "0";
+    bubble.style.transform = "translateX(20px)";
+    bubble.style.transition = "all 0.3s ease";
+    setTimeout(() => bubble.remove(), 300);
+  }, 3500);
+}
+
+// ── SVG Topology Drawing & Micro-Animations ───────────────────
+function drawTopology() {
+  // Helper to draw links on any canvas/svg pair
+  function renderLinks(canvasId, svgId, nodePrefix) {
+    const canvas = document.getElementById(canvasId);
+    const svg = document.getElementById(svgId);
+    if (!canvas || !svg) return;
+
+    svg.innerHTML = '';
+    const canvasRect = canvas.getBoundingClientRect();
+    if (canvasRect.width === 0 || canvasRect.height === 0) return;
+
+    function getCenter(id) {
+      const node = document.getElementById(id);
+      if (!node) return { x: 0, y: 0 };
+      const shell = node.querySelector('.node-shell') || node;
+      const rect = shell.getBoundingClientRect();
+      return {
+        x: rect.left - canvasRect.left + rect.width / 2,
+        y: rect.top - canvasRect.top + rect.height / 2,
+      };
+    }
+
+    const connections = [
+      [`${nodePrefix}payment`, `${nodePrefix}guardian`],
+      [`${nodePrefix}health`, `${nodePrefix}guardian`],
+      [`${nodePrefix}analytics`, `${nodePrefix}guardian`],
+      [`${nodePrefix}guardian`, `${nodePrefix}payments-db`],
+      [`${nodePrefix}guardian`, `${nodePrefix}patient-db`],
+      [`${nodePrefix}guardian`, `${nodePrefix}metrics-db`],
+    ];
+
+    connections.forEach(([fromId, toId]) => {
+      const from = getCenter(fromId);
+      const to = getCenter(toId);
+      if (from.x === 0 && from.y === 0) return;
+
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      line.setAttribute("x1", from.x);
+      line.setAttribute("y1", from.y);
+      line.setAttribute("x2", to.x);
+      line.setAttribute("y2", to.y);
+      line.dataset.from = fromId;
+      line.dataset.to = toId;
+      svg.appendChild(line);
+    });
+  }
+
+  // Draw dashboard preview topology
+  renderLinks("topology-canvas", "topo-svg", "node-");
+  // Draw full-page topology
+  renderLinks("full-topology-canvas", "full-topo-svg", "full-node-");
+}
+
+window.addEventListener("resize", () => setTimeout(drawTopology, 80));
+window.addEventListener("load", () => setTimeout(drawTopology, 150));
+
+// ── Particle Flow Animation ───────────────────────────────────
+function animateFlow(sourceNodeId, targetNodeId, isBlocked) {
+  function runParticleOnCanvas(canvasId, svgId, prefix) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+    const canvasRect = canvas.getBoundingClientRect();
+    if (canvasRect.width === 0) return;
+
+    const fullSourceId = prefix + sourceNodeId.replace(/^node-|^full-node-/, '');
+    const fullTargetId = prefix + targetNodeId.replace(/^node-|^full-node-/, '');
+
+    function getCenter(id) {
+      const node = document.getElementById(id);
+      if (!node) return { x: 0, y: 0 };
+      const shell = node.querySelector('.node-shell') || node;
+      const rect = shell.getBoundingClientRect();
+      return {
+        x: rect.left - canvasRect.left + rect.width / 2,
+        y: rect.top - canvasRect.top + rect.height / 2,
+      };
+    }
+
+    // Highlight line
+    const svg = document.getElementById(svgId);
+    if (svg) {
+      const lines = svg.querySelectorAll("line");
+      lines.forEach(line => {
+        if (
+          (line.dataset.from === fullSourceId && line.dataset.to === fullTargetId) ||
+          (line.dataset.from === fullTargetId && line.dataset.to === fullSourceId)
+        ) {
+          line.classList.add(isBlocked ? "blocked-link" : "active-link");
+          setTimeout(() => {
+            line.classList.remove("active-link", "blocked-link");
+          }, 1200);
+        }
+      });
+    }
+
+    const from = getCenter(fullSourceId);
+    const to = getCenter(fullTargetId);
+    if (from.x === 0 || to.x === 0) return;
+
+    const particle = document.createElement("div");
+    particle.className = "packet-particle" + (isBlocked ? " blocked-pulse" : "");
+    canvas.appendChild(particle);
+
+    const duration = 750;
+    const startTime = performance.now();
+
+    function step(now) {
+      const progress = Math.min((now - startTime) / duration, 1);
+      const ease = 1 - Math.pow(1 - progress, 3);
+      const x = from.x + (to.x - from.x) * ease;
+      const y = from.y + (to.y - from.y) * ease;
+      particle.style.left = x + "px";
+      particle.style.top = y + "px";
+
+      if (progress < 1) {
+        requestAnimationFrame(step);
+      } else {
+        particle.remove();
+      }
+    }
+    requestAnimationFrame(step);
+  }
+
+  runParticleOnCanvas("topology-canvas", "topo-svg", "node-");
+  runParticleOnCanvas("full-topology-canvas", "full-topo-svg", "full-node-");
+}
+
+const serviceNodeMap = {
+  "payment-service": "node-payment",
+  "health-service": "node-health",
+  "analytics-service": "node-analytics",
+};
+const dbNodeMap = {
+  "payments-db": "node-payments-db",
+  "patient-db": "node-patient-db",
+  "metrics-db": "node-metrics-db",
+};
+
+// ── Log Entry Processing & Real-time Audit ────────────────────
+function addLog(subject, target, operation, result, msg) {
+  const container = document.getElementById("log-container");
+  const emptyState = container.querySelector(".empty-log-state");
+  if (emptyState) emptyState.remove();
+
+  const isAllow = result === "ALLOW";
+  logCount++;
+  document.getElementById("log-count").textContent = logCount + " events";
+
+  const timeStr = new Date().toLocaleTimeString("en-US", { hour12: false });
+  const entry = {
+    id: "LOG-" + Math.random().toString(36).substring(2, 8).toUpperCase(),
+    time: timeStr,
+    subject,
+    target,
+    operation,
+    result,
+    message: msg || (isAllow ? "Access Granted" : "Policy Denied (Default-Deny)")
+  };
+  auditLogs.unshift(entry);
+
+  // Play audio cue
+  playSound(isAllow ? "allow" : "deny");
+
+  // Create UI element
+  const item = document.createElement("div");
+  item.className = `log-item ${isAllow ? "allow" : "deny"}`;
+  item.dataset.result = result;
+  item.dataset.search = `${subject} ${target} ${operation} ${result}`.toLowerCase();
+  item.innerHTML = `
+    <div class="log-icon-badge">${isAllow ? "✅" : "🚫"}</div>
+    <div class="log-content">
+      <div class="log-primary-row">
+        <span class="log-subject">${subject}</span>
+        <span class="log-arrow">→</span>
+        <span class="log-target">${target}</span>
+        <span class="log-op-tag">${operation}</span>
+      </div>
+      <div class="log-secondary-row">
+        <span>🕒 ${timeStr}</span>
+        <span>•</span>
+        <span>${entry.id}</span>
+      </div>
+    </div>
+    <span class="decision-badge ${isAllow ? "allow" : "deny"}">${result}</span>
+  `;
+
+  container.insertBefore(item, container.firstChild);
+  filterLogs();
+  updateFullAuditTable();
+
+  // If violation, add to Threat feed
+  if (!isAllow) {
+    showAlert(`${subject} ➔ ${target} [${operation}]`, "Zero-Trust default-deny rule triggered.");
+    addViolationItem(entry);
+  }
+
+  // Animate Flow on Canvas
+  const sNode = serviceNodeMap[subject];
+  const tNode = dbNodeMap[target];
+  if (sNode) {
+    animateFlow(sNode, "node-guardian", false);
+    setTimeout(() => {
+      if (tNode) animateFlow("node-guardian", tNode, !isAllow);
+    }, 400);
+
+    // Pulse nodes in both canvases
+    [sNode, "full-" + sNode].forEach(id => {
+      const nodeEl = document.getElementById(id);
+      if (nodeEl) {
+        nodeEl.style.transform = "translate(-50%, -50%) scale(1.15)";
+        setTimeout(() => { nodeEl.style.transform = "translate(-50%, -50%) scale(1)"; }, 350);
+      }
+    });
+  }
+}
+
+function addViolationItem(entry) {
+  const feed = document.getElementById("violations-feed");
+  const empty = feed.querySelector(".empty-log-state");
+  if (empty) empty.remove();
+
+  const violCard = document.createElement("div");
+  violCard.className = "log-item deny";
+  violCard.innerHTML = `
+    <div class="log-icon-badge" style="background:rgba(244,63,94,0.2)">🚨</div>
+    <div class="log-content">
+      <div class="log-primary-row">
+        <span style="color:#fda4af;font-weight:700">UNAUTHORIZED ACCESS ATTEMPT</span>
+        <span class="decision-badge deny">BLOCKED</span>
+      </div>
+      <div style="font-size:12px;margin:4px 0;color:var(--text-secondary)">
+        Microservice <code>${entry.subject}</code> attempted unauthorized <code>${entry.operation}</code> to <code>${entry.target}</code>.
+      </div>
+      <div class="log-secondary-row">
+        <span>Timestamp: ${entry.time}</span>
+        <span>•</span>
+        <span>Policy Action: Intercepted by Guardian Enforcer</span>
+      </div>
+    </div>
+  `;
+  feed.insertBefore(violCard, feed.firstChild);
+}
+
+function setLogFilter(filter) {
+  currentFilter = filter;
+  document.querySelectorAll(".filter-btn").forEach(b => {
+    b.classList.toggle("active", b.textContent.toUpperCase() === filter);
+  });
+  filterLogs();
+}
+
+function filterLogs() {
+  const query = (document.getElementById("log-search-input").value || "").toLowerCase();
+  const items = document.querySelectorAll("#log-container .log-item");
+  items.forEach(item => {
+    const matchesFilter = (currentFilter === "ALL") || (item.dataset.result === currentFilter);
+    const matchesQuery = !query || item.dataset.search.includes(query);
+    item.style.display = (matchesFilter && matchesQuery) ? "flex" : "none";
+  });
+}
+
+function updateFullAuditTable() {
+  const tbody = document.getElementById("full-audit-table-body");
+  if (!tbody) return;
+  tbody.innerHTML = auditLogs.slice(0, 30).map(l => `
+    <tr>
+      <td style="font-family:var(--font-mono);font-size:11px;">${l.time}</td>
+      <td><code>${l.subject}</code></td>
+      <td><code>${l.target}</code></td>
+      <td><span class="card-tag">${l.operation}</span></td>
+      <td><span class="decision-badge ${l.result === 'ALLOW' ? 'allow' : 'deny'}">${l.result}</span></td>
+      <td style="color:var(--text-muted);font-size:11.5px;">${l.message}</td>
+    </tr>
+  `).join("");
+}
+
+// ── Core Simulation Dispatcher ────────────────────────────────
+async function sim(subject, target, operation) {
+  try {
+    const resp = await fetch(GUARDIAN + "/check", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ subject, target, operation })
+    });
+    const data = await resp.json();
+    backendOnline = true;
+    updateBackendStatus(true);
+    
+    addLog(subject, target, operation, data.result, data.message);
+    stats.total++;
+    if (data.result === "ALLOW") stats.allowed++;
+    else { stats.denied++; stats.violations++; }
+    updateStats();
+  } catch (e) {
+    // Offline local simulation engine
+    updateBackendStatus(false);
+    const allowedMap = {
+      "payment-service:payments-db:READ": true,
+      "payment-service:payments-db:WRITE": true,
+      "health-service:patient-db:READ": true,
+      "health-service:patient-db:WRITE": true,
+      "analytics-service:metrics-db:READ": true,
+    };
+    const key = `${subject}:${target}:${operation.toUpperCase()}`;
+    const result = allowedMap[key] ? "ALLOW" : "DENY";
+    const msg = result === "ALLOW" ? "✅ Access ALLOWED" : "🚫 Access BLOCKED by DataGuard policy";
+
+    addLog(subject, target, operation, result, msg);
+    stats.total++;
+    if (result === "ALLOW") stats.allowed++;
+    else { stats.denied++; stats.violations++; }
+    updateStats();
+  }
+}
+
+function updateBackendStatus(online) {
+  const badge = document.getElementById("backend-status-badge");
+  const text = document.getElementById("backend-status-text");
+  if (online) {
+    badge.className = "backend-indicator";
+    text.textContent = "Guardian Online (:8080)";
+  } else {
+    badge.className = "backend-indicator offline";
+    text.textContent = "Offline (Local Engine)";
+  }
+}
+
+// Check Backend Health on interval
+async function checkGuardianHealth() {
+  try {
+    const r = await fetch(GUARDIAN + "/health", { signal: AbortSignal.timeout(1200) });
+    if (r.ok) updateBackendStatus(true);
+  } catch (e) {
+    updateBackendStatus(false);
+  }
+}
+setInterval(checkGuardianHealth, 5000);
+checkGuardianHealth();
+
+// ── Policy List Renderer ──────────────────────────────────────
+const policiesList = [
+  { subject: "payment-service", target: "payments-db", operations: ["READ", "WRITE"], action: "ALLOW" },
+  { subject: "payment-service", target: "patient-db", operations: ["READ", "WRITE"], action: "DENY" },
+  { subject: "health-service", target: "patient-db", operations: ["READ", "WRITE"], action: "ALLOW" },
+  { subject: "health-service", target: "payments-db", operations: ["READ", "WRITE"], action: "DENY" },
+  { subject: "analytics-service", target: "patient-db", operations: ["READ", "WRITE"], action: "DENY" },
+  { subject: "analytics-service", target: "metrics-db", operations: ["READ"], action: "ALLOW" },
+];
+
+function loadPolicies() {
+  const tbody = document.getElementById("policy-table-body");
+  if (!tbody) return;
+  tbody.innerHTML = policiesList.map(p => `
+    <tr>
+      <td><strong>${p.subject}</strong></td>
+      <td><code>${p.target}</code></td>
+      <td>${p.operations.map(op => `<span class="card-tag">${op}</span>`).join(" ")}</td>
+      <td><span class="decision-badge ${p.action === 'ALLOW' ? 'allow' : 'deny'}">${p.action}</span></td>
+    </tr>
+  `).join("");
+}
+loadPolicies();
+
+// ── Auto Demo & Scenarios ─────────────────────────────────────
+const demoSequence = [
+  ["payment-service", "payments-db", "READ"],
+  ["health-service", "patient-db", "READ"],
+  ["payment-service", "patient-db", "READ"],
+  ["analytics-service", "metrics-db", "READ"],
+  ["payment-service", "patient-db", "WRITE"],
+  ["health-service", "patient-db", "WRITE"],
+  ["analytics-service", "patient-db", "READ"],
+  ["health-service", "payments-db", "READ"],
+];
+let demoIdx = 0;
+let demoTimer = null;
+
+function toggleAutoDemo() {
+  const btn = document.getElementById("btn-auto-demo");
+  if (demoTimer) {
+    clearInterval(demoTimer);
+    demoTimer = null;
+    btn.textContent = "▶️ Auto Chaos Demo";
+    btn.classList.remove("active");
+    showToast("Chaos simulation paused");
+  } else {
+    demoIdx = 0;
+    btn.textContent = "⏸ Pause Chaos Demo";
+    btn.classList.add("active");
+    showToast("Continuous chaos simulation active", "success");
+    demoTimer = setInterval(() => {
+      const [s, t, o] = demoSequence[demoIdx % demoSequence.length];
+      demoIdx++;
+      sim(s, t, o);
+    }, 1400);
+  }
+}
+
+function runScenarioA() {
+  showToast("Executing Scenario A: Legitimate Access Flow", "success");
+  sim('payment-service', 'payments-db', 'READ');
+  setTimeout(() => sim('health-service', 'patient-db', 'READ'), 500);
+  setTimeout(() => sim('health-service', 'patient-db', 'WRITE'), 1000);
+}
+
+function runScenarioB() {
+  showToast("Executing Scenario B: Lateral Movement Intrusion Attempt", "danger");
+  sim('payment-service', 'patient-db', 'READ');
+  setTimeout(() => sim('payment-service', 'patient-db', 'WRITE'), 600);
+  setTimeout(() => sim('analytics-service', 'patient-db', 'READ'), 1200);
+}
+
+function sendCustomPayload() {
+  const s = document.getElementById("custom-subject").value;
+  const t = document.getElementById("custom-target").value;
+  const o = document.getElementById("custom-operation").value;
+  sim(s, t, o);
+  showToast(`Evaluated: ${s} → ${t} [${o}]`, "normal");
+}
+
+function clearLog() {
+  playSound("click");
+  document.getElementById("log-container").innerHTML = `
+    <div class="empty-log-state">
+      <div class="empty-log-icon">🛡️</div>
+      <div style="font-weight:700;font-size:14px;color:var(--text-primary);margin-bottom:4px;">Audit Log Reset</div>
+      <div>Telemetry cleared. Guardian continues monitoring all active sessions.</div>
+    </div>
+  `;
+  auditLogs.length = 0;
+  logCount = 0;
+  document.getElementById("log-count").textContent = "0 events";
+  updateFullAuditTable();
+  showToast("Audit logs cleared");
+}
+
+// ── Node Inspector Modal ──────────────────────────────────────
+const nodeMeta = {
+  "payment-service": {
+    title: "Payment Service (Untrusted Zone)",
+    icon: "💳",
+    subtitle: "Deployment: payment-svc-0 • Port 5001",
+    body: `<p>Handles user transactions, billings, and stripe gateway interactions. Permitted to read/write strictly to <code>payments-db</code>. Lateral access to patient health records is explicitly denied.</p>
+    <div style="margin-top:14px;background:var(--bg-elevated);padding:12px;border-radius:var(--radius-sm);">
+      <div><strong>Cluster IP:</strong> 10.96.0.51</div>
+      <div><strong>Network Policy:</strong> Calico Egress restricted to :8080</div>
+      <div><strong>Trust Tier:</strong> Public-Facing Microservice (Zero Implicit Trust)</div>
+    </div>`
+  },
+  "health-service": {
+    title: "Health Service (Protected Medical Domain)",
+    icon: "🏥",
+    subtitle: "Deployment: health-svc-0 • Port 5002",
+    body: `<p>Clinical records and electronic health record (EHR) management service. Authorized to read and write Patient PHI records inside <code>patient-db</code>.</p>
+    <div style="margin-top:14px;background:var(--bg-elevated);padding:12px;border-radius:var(--radius-sm);">
+      <div><strong>Cluster IP:</strong> 10.96.0.52</div>
+      <div><strong>Compliance:</strong> HIPAA / HITECH Compliant Container</div>
+    </div>`
+  },
+  "guardian-enforcer": {
+    title: "Guardian Zero-Trust Policy Enforcer",
+    icon: "🛡️",
+    subtitle: "Service: guardian-enforcer-proxy • Port 8080",
+    body: `<p>Centralized policy decision and enforcement proxy. Intercepts all REST/JSON traffic, inspects identity tokens, and validates requests against <code>policies.yaml</code> in under 2ms.</p>
+    <div style="margin-top:14px;background:var(--bg-elevated);padding:12px;border-radius:var(--radius-sm);">
+      <div><strong>Policy Mode:</strong> Strict Default-Deny</div>
+      <div><strong>Audit Trail:</strong> In-Memory + Persistent Syslog Stream</div>
+    </div>`
+  },
+  "patient-db": {
+    title: "Patient DB (Confidential PHI Storage)",
+    icon: "🔒",
+    subtitle: "StatefulSet: pvc/patient-records",
+    body: `<p>Highly confidential electronic medical records database. Calico network policy ensures only the Guardian Enforcer proxy can establish TCP connections to port 5432.</p>`
+  },
+  "payments-db": {
+    title: "Payments Database (Financial Ledger)",
+    icon: "🗄️",
+    subtitle: "StatefulSet: pvc/payments-data",
+    body: `<p>Transactional database for ledger entries, invoices, and billing tokens.</p>`
+  },
+  "analytics-service": {
+    title: "Analytics Service",
+    icon: "📊",
+    subtitle: "Deployment: analytics-0 • Port 5003",
+    body: `<p>Telemetry aggregator. Permitted to query Metrics DB only.</p>`
+  }
+};
+
+function inspectNode(nodeKey) {
+  const data = nodeMeta[nodeKey];
+  if (!data) return;
+  playSound("click");
+  document.getElementById("modal-node-icon").textContent = data.icon;
+  document.getElementById("modal-node-title").textContent = data.title;
+  document.getElementById("modal-node-subtitle").textContent = data.subtitle;
+  document.getElementById("modal-node-body").innerHTML = data.body;
+  document.getElementById("node-modal").classList.add("open");
+}
+
+function closeModal() {
+  document.getElementById("node-modal").classList.remove("open");
+}
+
+function openCustomTestModal() {
+  switchTab("simulate");
+}
+
+function copyPolicyYaml() {
+  const code = document.getElementById("yaml-code-view").textContent;
+  navigator.clipboard.writeText(code);
+  showToast("policies.yaml copied to clipboard!", "success");
+}
+
+// ── Data Export Utilities ─────────────────────────────────────
+function exportLogsCSV() {
+  if (!auditLogs.length) { showToast("No logs to export", "danger"); return; }
+  const headers = "ID,Timestamp,Subject,Target,Operation,Result,Message\n";
+  const rows = auditLogs.map(l => `"${l.id}","${l.time}","${l.subject}","${l.target}","${l.operation}","${l.result}","${l.message}"`).join("\n");
+  const blob = new Blob([headers + rows], { type: "text/csv" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `dataguard-audit-${Date.now()}.csv`;
+  a.click();
+  showToast("Exported audit logs as CSV", "success");
+}
+
+function exportLogsJSON() {
+  if (!auditLogs.length) { showToast("No logs to export", "danger"); return; }
+  const blob = new Blob([JSON.stringify(auditLogs, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `dataguard-audit-${Date.now()}.json`;
+  a.click();
+  showToast("Exported audit logs as JSON", "success");
+}
+</script>
+</body>
+</html>
